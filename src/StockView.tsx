@@ -296,22 +296,32 @@ export default function StockView({ items, onChange, money, addOpen, onOpenAdd, 
               />
             </div>
 
-            <select
-              aria-label="Filtrar stock"
-              value={filter}
-              onChange={e => setFilter(e.target.value as StockFilter)}
-            >
-              <option value="all">Todos ({items.length})</option>
-              <option value="inStock">Con stock ({summary.inStockCount})</option>
-              <option value="outOfStock">Sin stock ({summary.outOfStockCount})</option>
-            </select>
+            <div className="stock-filter-pills" role="group" aria-label="Filtrar stock">
+              <button
+                type="button"
+                className={`stock-pill ${filter === "all" ? "active" : ""}`}
+                onClick={() => setFilter("all")}
+              >
+                Todos ({items.length})
+              </button>
+              <button
+                type="button"
+                className={`stock-pill ${filter === "inStock" ? "active" : ""}`}
+                onClick={() => setFilter("inStock")}
+              >
+                Con stock ({summary.inStockCount})
+              </button>
+              <button
+                type="button"
+                className={`stock-pill ${filter === "outOfStock" ? "active" : ""}`}
+                onClick={() => setFilter("outOfStock")}
+              >
+                Sin stock ({summary.outOfStockCount})
+              </button>
+            </div>
 
             <button type="button" className="outline-btn" onClick={addQuickRow}>
               <Plus size={15} /> Fila rápida
-            </button>
-
-            <button type="button" className="outline-btn" onClick={onOpenAdd}>
-              <Plus size={15} /> Añadir producto
             </button>
 
             <button
@@ -323,10 +333,6 @@ export default function StockView({ items, onChange, money, addOpen, onOpenAdd, 
               <RotateCcw size={15} /> Restablecer
             </button>
           </div>
-        </div>
-
-        <div className="stock-sheet-hint">
-          Modo hoja de cálculo: haz clic en cualquier celda para editar, usa fórmulas como <code>=2+3-1</code> y presiona <kbd>Enter</kbd> para bajar.
         </div>
 
         <div className="stock-table-wrap">
@@ -417,10 +423,11 @@ export default function StockView({ items, onChange, money, addOpen, onOpenAdd, 
                           <button
                             type="button"
                             className="step-btn"
+                            disabled={item.quantity <= 0}
                             onClick={() => stepField(item.id, "quantity", -1)}
                             aria-label={`Restar cantidad a ${item.name}`}
                           >
-                            <Minus size={12} />
+                            <Minus size={14} />
                           </button>
                           <input
                             ref={el => {
@@ -448,32 +455,35 @@ export default function StockView({ items, onChange, money, addOpen, onOpenAdd, 
                             onClick={() => stepField(item.id, "quantity", 1)}
                             aria-label={`Sumar cantidad a ${item.name}`}
                           >
-                            <Plus size={12} />
+                            <Plus size={14} />
                           </button>
                         </div>
                       </td>
 
                       <td className="col-price">
-                        <input
-                          ref={el => {
-                            cellRefs.current[`${item.id}:price`] = el;
-                          }}
-                          className="sheet-input num-input price-input"
-                          inputMode="decimal"
-                          value={isEditingPrice ? editing.value : (item.priceCents / 100).toFixed(2)}
-                          onFocus={e => {
-                            startEdit(item, "price");
-                            e.currentTarget.select();
-                          }}
-                          onChange={e => setEditing({ id: item.id, col: "price", value: e.target.value })}
-                          onBlur={() => {
-                            if (isEditingPrice) {
-                              commitEdit(item, "price", editing.value);
-                              setEditing(null);
-                            }
-                          }}
-                          onKeyDown={e => handleCellKeyDown(e, item, "price", idx)}
-                        />
+                        <div className="price-cell-wrap">
+                          <span className="price-prefix">S/</span>
+                          <input
+                            ref={el => {
+                              cellRefs.current[`${item.id}:price`] = el;
+                            }}
+                            className="sheet-input num-input price-input"
+                            inputMode="decimal"
+                            value={isEditingPrice ? editing.value : (item.priceCents / 100).toFixed(2)}
+                            onFocus={e => {
+                              startEdit(item, "price");
+                              e.currentTarget.select();
+                            }}
+                            onChange={e => setEditing({ id: item.id, col: "price", value: e.target.value })}
+                            onBlur={() => {
+                              if (isEditingPrice) {
+                                commitEdit(item, "price", editing.value);
+                                setEditing(null);
+                              }
+                            }}
+                            onKeyDown={e => handleCellKeyDown(e, item, "price", idx)}
+                          />
+                        </div>
                       </td>
 
                       <td className={`col-stock ${item.stock > 0 ? "in-stock" : "out-stock"}`}>
@@ -481,10 +491,11 @@ export default function StockView({ items, onChange, money, addOpen, onOpenAdd, 
                           <button
                             type="button"
                             className="step-btn"
+                            disabled={item.stock <= 0}
                             onClick={() => stepField(item.id, "stock", -1)}
                             aria-label={`Restar stock a ${item.name}`}
                           >
-                            <Minus size={12} />
+                            <Minus size={14} />
                           </button>
                           <input
                             ref={el => {
@@ -512,12 +523,12 @@ export default function StockView({ items, onChange, money, addOpen, onOpenAdd, 
                             onClick={() => stepField(item.id, "stock", 1)}
                             aria-label={`Sumar stock a ${item.name}`}
                           >
-                            <Plus size={12} />
+                            <Plus size={14} />
                           </button>
                         </div>
                       </td>
 
-                      <td className="col-total">{money(rowValueCents)}</td>
+                      <td className={`col-total ${rowValueCents === 0 ? "zero-val" : ""}`}>{money(rowValueCents)}</td>
 
                       <td className="col-act">
                         <button
